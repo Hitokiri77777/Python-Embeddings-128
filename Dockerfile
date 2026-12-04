@@ -3,7 +3,8 @@
 # ============================================================
 # Etapa 1: builder
 # ============================================================
-FROM python:3.13-slim-trixie AS builder # Nos migramos de python:3.12-slim-bookworm
+FROM python:3.13-slim-trixie AS builder
+# Nos migramos de python:3.12-slim-bookworm
 
 WORKDIR /app
 COPY requirements.txt .
@@ -26,7 +27,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # ============================================================
 # Etapa 2: final
 # ============================================================
-FROM python:3.13-slim-trixie # Nos migramos de python:3.12-slim-bookworm
+FROM python:3.13-slim-trixie
+# Nos migramos de python:3.12-slim-bookworm
 
 # Actualizar pip/setuptools/wheel para eliminar CVEs de build tools
 # y eliminar el SBOM interno de pip que confunde a Trivy
