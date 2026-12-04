@@ -1,4 +1,4 @@
-FROM nginx:alpine
+FROM nginx:stable-alpine
 
 # Actualizar paquetes de Alpine a sus últimas versiones (parches de seguridad)
 RUN apk upgrade --no-cache && \
