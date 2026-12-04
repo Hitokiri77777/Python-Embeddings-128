@@ -1,25 +1,25 @@
 services:
-  flask_app:
+  embedding-app:
     build:
       context: .
       dockerfile: Dockerfile
       pull: true
-    container_name: flask_app
+    container_name: embedding-app
     expose:
       - "5000"
     networks:
       - mynetwork
 
-  nginx_proxy:
+  embedding-nginx:
     build:
       context: .
       dockerfile: Dockerfile.nginx
       pull: true
-    container_name: nginx_proxy
+    container_name: embedding-nginx
     ports:
       - "${NGINX_PORT:-80}:80"
     depends_on:
-      - flask_app
+      - embedding-app
     networks:
       - mynetwork
 
