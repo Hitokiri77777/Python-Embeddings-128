@@ -3,7 +3,7 @@
 # ============================================================
 # Etapa 1: builder
 # ============================================================
-FROM python:3.12-slim-bookworm AS builder
+FROM python:3.13-slim-trixie AS builder # Nos migramos de python:3.12-slim-bookworm
 
 WORKDIR /app
 COPY requirements.txt .
@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     python3-dev \
     && pip install --upgrade pip==26.2.0 setuptools==84.1.0 wheel==0.46.2 \
-    && rm -f /usr/local/lib/python3.12/site-packages/pip/_vendor/bom.cdx.json \
+    && rm -f /usr/local/lib/python3.13/site-packages/pip/_vendor/bom.cdx.json \
     && pip install --no-cache-dir torch==2.14.1+cpu --index-url https://download.pytorch.org/whl/cpu \
     && pip install --no-cache-dir -r requirements.txt \
     && python -m spacy download es_core_news_md \
@@ -26,14 +26,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # ============================================================
 # Etapa 2: final
 # ============================================================
-FROM python:3.12-slim-bookworm
+FROM python:3.13-slim-trixie # Nos migramos de python:3.12-slim-bookworm
 
 # Actualizar pip/setuptools/wheel para eliminar CVEs de build tools
 # y eliminar el SBOM interno de pip que confunde a Trivy
 RUN apt-get update && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && pip install --upgrade pip==26.2.0 setuptools==84.1.0 wheel==0.46.2 \
-    && rm -f /usr/local/lib/python3.12/site-packages/pip/_vendor/bom.cdx.json
+    && rm -f /usr/local/lib/python3.13/site-packages/pip/_vendor/bom.cdx.json
 
 # Crear usuario no privilegiado y directorios necesarios
 RUN useradd -m appuser && \
@@ -44,7 +44,7 @@ RUN useradd -m appuser && \
 
 WORKDIR /app
 
-COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=builder /usr/local/lib/python3.13/site-packages /usr/local/lib/python3.13/site-packages
 COPY --from=builder /usr/local/bin /usr/local/bin
 COPY --from=builder /usr/local/share/nltk_data /usr/local/share/nltk_data
 
