@@ -40,7 +40,7 @@ En el modo de producción:
 5. NGINX envía la respuesta final al usuario.
 
 Esto se logra con el archivo docker-compose.yml incluido en el repositorio, que
-define dos servicios (flask_app y nginx_proxy) conectados por una red bridge
+define dos servicios (embedding-app y embedding-nginx) conectados por una red bridge
 aislada (mynetwork). El contenedor de Flask **no publica** el puerto 5000 al
 exterior (solo expose), de modo que únicamente es accesible a través de NGINX.
 
@@ -658,14 +658,14 @@ El Dockerfile lo monta solo durante el `RUN` de descarga del modelo:
 ```bash
 # Construir Flask con token (rápido)
 docker buildx build --secret id=HF_TOKEN,src=$HOME/.hf_token \
-  -t python-embeddings-128-flask_app:latest --load .
+  -t python-embeddings-128-embedding-app:latest --load .
 ```
 
 Si cambiaste `requirements.txt` o el Dockerfile (y necesitas reconstruir todo):
 
 ```bash
-docker buildx build --no-cache --secret id=HF_TOKEN,src=$HOME/.hf_token \
-  -t python-embeddings-128-flask_app:latest --load .
+docker buildx build --secret id=HF_TOKEN,src=$HOME/.hf_token \
+  -t python-embeddings-128-embedding-app:latest --load . --no-cache
 ```
 
 > **Nota:** `--no-cache` solo es necesario cuando cambias `requirements.txt` o
@@ -698,8 +698,8 @@ docker compose up --build
 
 | Escenario | Comando |
 |---|---|
-| **Primera vez / cambios en requirements.txt o Dockerfile** | `docker buildx build --no-cache --secret id=HF_TOKEN,src=$HOME/.hf_token -t python-embeddings-128-flask_app:latest --load .` |
-| **Solo cambios en app.py (rápido)** | `docker buildx build --secret id=HF_TOKEN,src=$HOME/.hf_token -t python-embeddings-128-flask_app:latest --load .` |
+| **Primera vez / cambios en requirements.txt o Dockerfile** | `docker buildx build --no-cache --secret id=HF_TOKEN,src=$HOME/.hf_token -t python-embeddings-128-embedding-app:latest --load .` |
+| **Solo cambios en app.py (rápido)** | `docker buildx build --secret id=HF_TOKEN,src=$HOME/.hf_token -t python-embeddings-128-embedding-app:latest --load .` |
 | **Construir NGINX** | `docker compose build nginx_proxy` |
 | **Levantar todo** | `docker compose up -d` |
 | **Sin token (como producción)** | `docker compose up --build` |
@@ -734,20 +734,19 @@ quedan vulnerabilidades explotables:
 
 ```bash
 # NGINX (Alpine)
-trivy image --scanners vuln --timeout 30m python-embeddings-128-nginx_proxy:latest
+trivy image --scanners vuln --timeout 30m python-embeddings-128-embedding-nginx:latest
 
 # Flask (Debian + Python)
-trivy image --scanners vuln --ignore-unfixed --timeout 30m \
-  python-embeddings-128-flask_app:latest
+trivy image --scanners vuln --timeout 30m python-embeddings-128-embedding-app:latest --ignore-unfixed 
 ```
 
 ### Resultado del escaneo
 
 | Imagen | Componente | CVEs con fix | Estado |
 |---|---|---|---|
-| **NGINX** | Alpine 3.24.3 (paquetes) | **0** | ✅ Verde |
+| **NGINX** | Alpine 3.24.4 (paquetes) | **0** | ✅ Verde |
 | **Flask** | Python (runtime + build tools) | **0** | ✅ Verde |
-| **Flask** | Base Debian 12.15 | 0 con fix (270 sin fix) | ✅ Verde (riesgo residual aceptado) |
+| **Flask** | Base Debian 13.8 | 0 con fix (270 sin fix) | ✅ Verde (riesgo residual aceptado) |
 
 **Conclusión:** las imágenes están en **verde** para los paquetes que la
 aplicación realmente usa (Python runtime y NGINX). Los 270 CVEs de la base
